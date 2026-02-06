@@ -1,0 +1,22 @@
+{
+  "name": "ticket-transfer-app",
+  "version": "1.0.0",
+  "description": "Ticket transfer and email notification system",
+  "main": "index.html",
+  "scripts": {
+    "start": "netlify dev",
+    "build": "echo 'No build needed'"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.7"
+  },
+  "devDependencies": {},
+  "keywords": [
+    "tickets",
+    "transfer",
+    "email",
+    "netlify"
+  ],
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,546 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="theme-color" content="#000000">
+    <title>Sell Tickets</title>
+    <style>
+        /* Base styles */
+        html, body {
+            touch-action: manipulation;
+            height: 100vh;
+            margin: 0;
+            width: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        input, select, textarea {
+            font-size: 16px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: #fff;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: env(safe-area-inset-top);
+            z-index: 10;
+        }
+
+        .back-button {
+            padding: 8px 12px;
+            border-radius: 20px;
+            background-color: #f5f5f5;
+            cursor: pointer;
+        }
+
+        .page-title {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* Main container */
+        .container {
+            padding: 20px;
+            overflow-y: auto;
+            height: calc(100% - 60px);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Ticket list */
+        .ticket-list {
+            margin-bottom: 20px;
+        }
+
+        .ticket-card {
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ticket-image {
+            height: 120px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .ticket-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 15px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
+        }
+
+        .ticket-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .ticket-details {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .ticket-actions {
+            display: flex;
+            padding: 12px;
+            border-top: 1px solid #eee;
+        }
+
+        .action-button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 20px;
+            margin: 0 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .delete-button {
+            background-color: #ff3b30;
+            color: white;
+        }
+
+        .edit-button {
+            background-color: #007aff;
+            color: white;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .empty-state svg {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 20px;
+            color: #999;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            border-top: 1px solid #e0e0e0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #999;
+            text-decoration: none;
+            padding: 8px 12px;
+            transition: color 0.2s ease;
+        }
+
+        .nav-item.active {
+            color: #024ddf;
+        }
+
+        .nav-item:hover {
+            color: #024ddf;
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+            object-fit: contain;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        /* Add ticket button */
+        .add-button {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 30px;
+            background-color: #1a52ed;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(26, 82, 237, 0.3);
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        /* Confirmation modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            width: 80%;
+            max-width: 320px;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .modal-message {
+            margin-bottom: 25px;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .modal-button {
+            flex: 1;
+            margin: 0 5px;
+            padding: 12px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+
+        .cancel-button {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .confirm-button {
+            background-color: #ff3b30;
+            color: white;
+        }
+    </style>
+    <script src="fix-for-you-link.js"></script>
+</head>
+<body>
+    <div class="header">
+        <div class="back-button" onclick="window.location.href='my-events.html'">Back</div>
+        <div class="page-title">Manage Tickets</div>
+        <div></div>
+    </div>
+
+    <div class="container">
+        <div id="ticketList" class="ticket-list"></div>
+
+        <div id="emptyState" class="empty-state" style="display: block;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="10" rx="2" ry="2"></rect>
+                <path d="M16 3v4"></path>
+                <path d="M8 3v4"></path>
+                <path d="M16 17v4"></path>
+                <path d="M8 17v4"></path>
+            </svg>
+            <h3>No Tickets Found!</h3>
+            <p>Click the add button below to create your ticket.</p>
+        </div>
+    </div>
+
+    <div class="add-button" onclick="window.location.href='for-you.html'">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="home.html" class="nav-item" data-grey-icon="public/assets/discover_grey.png" data-blue-icon="public/assets/discover_blue.png">
+            <img src="public/assets/discover_grey.png" alt="Discover" class="nav-icon">
+            <span class="nav-label">Discover</span>
+        </a>
+        <a href="for-you.html" class="nav-item" data-grey-icon="public/assets/for_you_grey.png" data-blue-icon="public/assets/heart.png">
+            <img src="public/assets/for_you_grey.png" alt="For You" class="nav-icon">
+            <span class="nav-label">For You</span>
+        </a>
+        <a href="my-events.html" class="nav-item" data-grey-icon="public/assets/grey_event.png" data-blue-icon="public/assets/events.png">
+            <img src="public/assets/grey_event.png" alt="My Tickets" class="nav-icon">
+            <span class="nav-label">My Tickets</span>
+        </a>
+        <a href="sell.html" class="nav-item active" data-grey-icon="public/assets/sell_grey.png" data-blue-icon="public/assets/sell_blue.png">
+            <img src="public/assets/sell_blue.png" alt="Sell" class="nav-icon">
+            <span class="nav-label">Sell</span>
+        </a>
+        <a href="account.html" class="nav-item" data-grey-icon="public/assets/account_grey.png" data-blue-icon="public/assets/account-blue.png">
+            <img src="public/assets/account_grey.png" alt="My Account" class="nav-icon">
+            <span class="nav-label">My Account</span>
+        </a>
+    </nav>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">Delete Ticket</div>
+            <div class="modal-message">Are you sure you want to delete this ticket? This action cannot be undone.</div>
+            <div class="modal-buttons">
+                <button class="modal-button cancel-button" onclick="closeDeleteModal()">Cancel</button>
+                <button class="modal-button confirm-button" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation functionality
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                // Only prevent default for the current page (sell.html)
+                if (this.href.includes('sell.html')) {
+                    e.preventDefault();
+                }
+                
+                // Remove active class from all nav items and switch to grey icons
+                document.querySelectorAll('.nav-item').forEach(nav => {
+                    nav.classList.remove('active');
+                    const img = nav.querySelector('.nav-icon');
+                    const greyIcon = nav.getAttribute('data-grey-icon');
+                    if (img && greyIcon) {
+                        img.src = greyIcon;
+                    }
+                });
+                
+                // Add active class to clicked item and switch to blue icon
+                this.classList.add('active');
+                const img = this.querySelector('.nav-icon');
+                const blueIcon = this.getAttribute('data-blue-icon');
+                if (img && blueIcon) {
+                    img.src = blueIcon;
+                }
+            });
+        });
+
+        // Global variable to store the ID of the ticket to be deleted
+        let ticketToDelete = null;
+
+        // Load tickets when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTickets();
+        });
+
+        // Function to load tickets from localStorage
+        function loadTickets() {
+            const events = JSON.parse(localStorage.getItem('events') || '[]');
+            const ticketList = document.getElementById('ticketList');
+            const emptyState = document.getElementById('emptyState');
+            
+            // Clear the ticket list
+            ticketList.innerHTML = '';
+            
+            if (events.length === 0) {
+                // Show empty state if no tickets
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            // Hide empty state
+            emptyState.style.display = 'none';
+            
+            // Create ticket cards
+            events.forEach(event => {
+                const ticketCard = createTicketCard(event);
+                ticketList.appendChild(ticketCard);
+            });
+        }
+
+        // Function to create a ticket card
+        function createTicketCard(event) {
+            const card = document.createElement('div');
+            card.className = 'ticket-card';
+            
+            card.innerHTML = `
+                <div class="ticket-image" style="background-image: url('${event.imageUrl}')">
+                    <div class="ticket-overlay">
+                        <div class="ticket-title">${event.title}</div>
+                        <div class="ticket-details">${event.date} • ${event.venue}</div>
+                    </div>
+                </div>
+                <div class="ticket-actions">
+                    <button class="action-button edit-button" onclick="editTicket('${event.id}')">Edit</button>
+                    <button class="action-button delete-button" onclick="showDeleteModal('${event.id}')">Delete</button>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Function to edit a ticket
+        function editTicket(ticketId) {
+            // Set this as the active event
+            localStorage.setItem('activeEvent', ticketId);
+
+            // Set editing event ID for update logic
+            localStorage.setItem('editingEventId', ticketId);
+            
+            // Get the event data
+            const events = JSON.parse(localStorage.getItem('events') || '[]');
+            const event = events.find(e => e.id === ticketId);
+            
+            if (event) {
+                // Set individual properties for for-you.html to use
+                localStorage.setItem('eventTitle', event.title);
+                localStorage.setItem('eventDate', event.date);
+                localStorage.setItem('eventVenue', event.venue);
+                localStorage.setItem('ticketType', event.ticketType);
+                localStorage.setItem('section', event.section);
+                localStorage.setItem('row', event.row);
+                localStorage.setItem('seat', event.seat);
+                localStorage.setItem('ticketCount', event.ticketCount);
+                localStorage.setItem('seatType', event.seatType);
+                localStorage.setItem('bannerImage', event.imageUrl);
+                localStorage.setItem('ticketPrice', event.ticketPrice || '89.50');
+                
+                // Navigate to for-you.html to edit the ticket
+                window.location.href = 'for-you.html';
+            }
+        }
+
+        // Function to show the delete confirmation modal
+        function showDeleteModal(ticketId) {
+            ticketToDelete = ticketId;
+            document.getElementById('deleteModal').style.display = 'flex';
+        }
+
+        // Function to close the delete confirmation modal
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+            ticketToDelete = null;
+        }
+
+        // Function to confirm ticket deletion
+        function confirmDelete() {
+            if (ticketToDelete) {
+                // Get events from localStorage
+                const events = JSON.parse(localStorage.getItem('events') || '[]');
+                
+                // Filter out the ticket to delete
+                const updatedEvents = events.filter(event => event.id !== ticketToDelete);
+                
+                // Save updated events back to localStorage
+                localStorage.setItem('events', JSON.stringify(updatedEvents));
+                
+                // Close the modal
+                closeDeleteModal();
+                
+                // Reload tickets
+                loadTickets();
+            }
+        }
+
+        // Function to add a new event (redirects to for-you.html)
+        function addNewEvent() {
+            // Clear any existing active event
+            localStorage.removeItem('activeEvent');
+            
+            // Clear individual event properties
+            localStorage.removeItem('eventTitle');
+            localStorage.removeItem('eventDate');
+            localStorage.removeItem('eventVenue');
+            localStorage.removeItem('ticketType');
+            localStorage.removeItem('section');
+            localStorage.removeItem('row');
+            localStorage.removeItem('seat');
+            localStorage.removeItem('ticketCount');
+            localStorage.removeItem('seatType');
+            localStorage.removeItem('bannerImage');
+            localStorage.removeItem('ticketPrice');
+            
+            // Navigate to for-you.html to create a new event
+            window.location.href = 'for-you.html';
+        }
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('SW registered for scope:', reg.scope))
+                    .catch(err => console.log('SW registration failed:', err));
+            });
+        }
+
+        // PROPER Android PWA Touch Handlers
+        (function() {
+            // 1. Save original touch coordinates
+            let startY = 0;
+            
+            // 2. Improved touchmove handler
+            document.addEventListener('touchstart', (e) => {
+                startY = e.touches[0].clientY;
+            }, { passive: true });
+
+            document.addEventListener('touchmove', (e) => {
+                // Only prevent pinch-zoom, allow scrolling
+                if (e.scale !== 1 && e.touches.length > 1) {
+                    e.preventDefault();
+                }
+                
+                // Allow vertical scrolling
+                const y = e.touches[0].clientY;
+                const isVerticalScroll = Math.abs(y - startY) > Math.abs(e.touches[0].clientX - startY);
+                if (isVerticalScroll) {
+                    return; // Allow the scroll
+                }
+            }, { passive: false });
+
+            // 3. Prevent double-tap zoom
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', (e) => {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    e.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, { passive: false });
+        })();
+
+        // Add click event to the add button
+        document.querySelector('.add-button').addEventListener('click', addNewEvent);
+    </script>
+
+
+
+</body></html>
